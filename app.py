@@ -4,9 +4,9 @@ from urllib.parse import quote, urlparse
 # spinel-dual: portable pure-python VLESS-WS + Hysteria2 attempt for any PaaS.
 # Auto-detects PORT, public domain (env vars / forwarded headers / Host), scheme,
 # platform and UDP availability; panel + /health + /config generate links dynamically.
-UUID=os.environ.get('UUID') or os.environ.get('VLESS_UUID') or 'a3f8c2e1-9b4d-4e7a-8c1f-2d5b6a9e0f34'
-PATH=os.environ.get('WS_PATH') or '/ws-a3f8'
-HY2_PASS=os.environ.get('HY2_PASSWORD') or os.environ.get('HYSTERIA2_PASSWORD') or UUID
+# Zero manual config: missing/invalid UUID env -> auto-generate uuid4 once at startup (stable for process lifetime, shown in panel/config/logs). Env override wins when valid.
+_env_uuid=(os.environ.get('UUID') or os.environ.get('VLESS_UUID') or '').strip().lower(); UUID_AUTO=not bool(re.fullmatch(r'([0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})',_env_uuid)); UUID=str(uuid.uuid4()) if UUID_AUTO else str(uuid.UUID(_env_uuid))
+PATH=(os.environ.get('WS_PATH') or '').strip() or '/ws-'+UUID.replace('-','')[:8]; PATH=PATH if PATH.startswith('/') else '/'+PATH; HY2_PASS=os.environ.get('HY2_PASSWORD') or os.environ.get('HYSTERIA2_PASSWORD') or UUID  # WS_PATH override wins; missing -> /ws-<first8 of uuid without dashes>
 def first_env(names):
     for n in names:
         v=os.environ.get(n)
