@@ -1,0 +1,15 @@
+name: spinel-dual
+runtime: python
+version: "3.12"
+start: python app.py
+port: 8080
+region: germany
+health_check:
+  path: /health
+  interval: 30s
+resources:
+  cpu: 0.5
+  memory: 512Mi
+env:
+  - name: PORT
+    value: "8080"
